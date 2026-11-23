@@ -282,7 +282,7 @@ function mimeFor(file) {
   );
 }
 
-const DOCS_HOST = process.env.VITE_ALLOWED_HOST || '192.168.1.27';
+const DOCS_HOST = process.env.VITE_ALLOWED_HOST || 'localhost';
 const DEV_PORT = Number(process.env.VITE_PORT || 5173);
 // Host público del túnel (`https://yyyy.loca.lt` → `yyyy.loca.lt`).
 const TUNNEL_HOST = (() => {
