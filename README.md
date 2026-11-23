@@ -1,15 +1,37 @@
 # Frontend — SIGACU · Universidad de Holguín
 
-SPA empresarial del **SIGACU (Sistema de Gestión de Acceso al Campus
-Universitario)** construida con **React 18 + Vite 5 + Tailwind CSS 3**. Consume
-la API REST del backend (`../backend`) mediante JWT y recibe notificaciones en
-tiempo real por WebSocket. Es además una **PWA instalable** con cola offline
-(RF-04.6, RNF-09).
+SPA del **Development System for an Informatization Process for the University
+of Holguín (UHO) — SIGACU**, construida con **React 18 + Vite 5 + Tailwind CSS
+3**. Consume la API REST del backend
+([`uho-informatizacion-backend`](https://github.com/Eddy-David/uho-informatizacion-backend))
+mediante JWT y recibe notificaciones en tiempo real por WebSocket. Es además una
+**PWA instalable** con cola offline (RF-04.6, RNF-09).
 
 La referencia funcional y visual es el **Documento de Requerimientos v1.0
 (junio 2026)** y el mockup interactivo (`../docs/mockup/`). Este README explica
 cómo está implementado cada requisito en la interfaz, qué está verificado y
 qué queda pendiente.
+
+---
+
+## 0. Inicio rápido
+
+**Requisitos:** Node.js 20+ y npm 10+; el **backend en ejecución** en
+`http://localhost:8000` (ver su README).
+
+```bash
+npm install
+cp .env.example .env          # Windows: copy .env.example .env
+npm run dev                   # http://localhost:5173
+```
+
+Inicie sesión con los usuarios demo del backend (`yusimi.perez` /
+`Sigacu2026*`, …) — ver la tabla de credenciales en el README del backend.
+
+El frontend **no** contiene direcciones IP ni rutas absolutas de ninguna
+máquina: la API se resuelve con `VITE_API_BASE_URL` (por defecto la ruta
+relativa `/api/v1`, que Vite reenvía al backend) o, si se quiere una URL
+completa, `VITE_API_BASE_URL=http://localhost:8000/api/v1`.
 
 ---
 
@@ -51,12 +73,12 @@ Solo las variables con prefijo `VITE_` llegan al navegador. Consulte
 
 | Variable | Por defecto | Descripción |
 |---|---|---|
-| `VITE_API_BASE_URL` | `/api/v1` | URL base de la API (ruta relativa = mismo origen) |
+| `VITE_API_BASE_URL` | `/api/v1` | URL base de la API (ruta relativa = mismo origen) o URL completa `http://localhost:8000/api/v1` |
 | `VITE_APP_NAME` | `SIGACU` | Nombre visible de la aplicación |
 | `VITE_INSTITUTION_NAME` | `Universidad de Holguin` | Pie de la barra lateral (ASCII obligatorio) |
 | `VITE_APP_VERSION` | `1.0.0` | Versión mostrada |
 | `VITE_WS_URL` | *(deducida)* | URL del WebSocket (`ws(s)://host/ws`) |
-| `VITE_ALLOWED_HOST` | — | IP de la LAN que Vite debe aceptar (uso desde el móvil) |
+| `VITE_ALLOWED_HOST` | — | Host adicional de la LAN que Vite debe aceptar (uso desde el móvil) |
 | `VITE_TUNNEL_ORIGIN` / `VITE_TUNNEL_API_BASE_URL` | — | Las escribe `scripts/tuneles.sh`; no se editan a mano |
 
 > ⚠️ **Nunca** coloque secretos con prefijo `VITE_`: todo lo que empiece por
