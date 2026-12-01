@@ -14,13 +14,13 @@ export function insecureContextReason() {
   if (window.isSecureContext) return '';
   if (window.location.protocol === 'https:' || window.location.hostname === 'localhost') return '';
   return (
-    'La cámara requiere HTTPS. Use el enlace del túnel: desde el móvil abra la URL https que ' +
-    'imprime ./scripts/tuneles.sh; en la laptop use localhost.'
+    'La cámara requiere HTTPS o localhost. En el móvil abra la app por una URL https; ' +
+    'en la laptop use http://localhost:5173.'
   );
 }
 
 /** Título fijo para los errores de contexto inseguro (causa y solución). */
-export const INSECURE_CONTEXT_TITLE = 'La cámara requiere HTTPS. Use el enlace del túnel';
+export const INSECURE_CONTEXT_TITLE = 'La cámara requiere HTTPS o localhost';
 
 /** Mensaje de error del contexto inseguro, reutilizado por la página y el modal. */
 export const INSECURE_CONTEXT_MESSAGE = insecureContextReason();
@@ -69,7 +69,7 @@ function describeError(err) {
     !navigator.mediaDevices?.getUserMedia ||
     !window.isSecureContext
   ) {
-    return 'La cámara requiere HTTPS. Use el enlace del túnel (https) en el móvil; en la laptop use localhost.';
+    return 'La cámara requiere HTTPS o localhost. En el móvil abra la app por una URL https; en la laptop use localhost.';
   }
   const detalle = name || err?.message;
   return `No se pudo acceder a la cámara. Verifique los permisos${
@@ -129,7 +129,7 @@ export default function QrScanner({ onDecode }) {
     if (!hasMediaDevices()) {
       // Sin `getUserMedia` la causa habitual es un contexto no seguro (http://).
       if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-        fail('La cámara requiere HTTPS. Use el enlace del túnel (https) en el móvil.');
+        fail('La cámara requiere HTTPS o localhost. En el móvil abra la app por una URL https.');
       } else {
         fail('No se pudo acceder a la cámara: el navegador no expone getUserMedia en esta página.');
       }

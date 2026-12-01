@@ -8,7 +8,7 @@ mediante JWT y recibe notificaciones en tiempo real por WebSocket. Es además un
 **PWA instalable** con cola offline (RF-04.6, RNF-09).
 
 La referencia funcional y visual es el **Documento de Requerimientos v1.0
-(junio 2026)** y el mockup interactivo (`../docs/mockup/`). Este README explica
+(junio 2026)**. Este README explica
 cómo está implementado cada requisito en la interfaz, qué está verificado y
 qué queda pendiente.
 
@@ -16,17 +16,37 @@ qué queda pendiente.
 
 ## 0. Inicio rápido
 
-**Requisitos:** Node.js 20+ y npm 10+; el **backend en ejecución** en
-`http://localhost:8000` (ver su README).
+**Requisitos:** Node.js 18+ (recomendado 20 LTS), npm 9+ y el **backend en
+ejecución** en `http://localhost:8000` (ver el README de
+[`uho-informatizacion-backend`](https://github.com/Eddy-David/uho-informatizacion-backend)).
+
+El SIGACU completo necesita **dos terminales** distintas:
+
+| Terminal | Carpeta | Comando | Puerto |
+|---|---|---|---|
+| 1 — Backend | `backend/` | `python manage.py runserver` | **8000** |
+| 2 — Frontend | `frontend/` | `npm run dev` | **5173** |
 
 ```bash
+# Terminal 2, desde la carpeta frontend/
 npm install
 cp .env.example .env          # Windows: copy .env.example .env
-npm run dev                   # http://localhost:5173
+npm run dev                   # abre http://localhost:5173
 ```
 
-Inicie sesión con los usuarios demo del backend (`yusimi.perez` /
-`Sigacu2026*`, …) — ver la tabla de credenciales en el README del backend.
+Inicie sesión con cualquiera de los usuarios demo (contraseña común
+`Sigacu2026*`):
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `yusimi.perez` | `Sigacu2026*` | Superadministrador |
+| `raul.ramirez` | `Sigacu2026*` | Administrador |
+| `eddy.fonseca` | `Sigacu2026*` | Director de Seguridad |
+| `maite.rodriguez` | `Sigacu2026*` | Personal de Seguridad |
+| `osmani.vargas` | `Sigacu2026*` | Aprobador de Visitas |
+| `lourdes.columbie` | `Sigacu2026*` | Cuadro / Directivo |
+| `diosbel.tamayo` | `Sigacu2026*` | Estudiante |
+| `maricel.borges` | `Sigacu2026*` | Profesor |
 
 El frontend **no** contiene direcciones IP ni rutas absolutas de ninguna
 máquina: la API se resuelve con `VITE_API_BASE_URL` (por defecto la ruta
@@ -41,7 +61,7 @@ completa, `VITE_API_BASE_URL=http://localhost:8000/api/v1`.
 |---|---|
 | Node.js | 20 LTS (mínimo 18) |
 | npm | 10+ |
-| Backend en ejecución | `http://localhost:8000` (ver `../backend/README.md`) |
+| Backend en ejecución | `http://localhost:8000` (ver README del backend) |
 
 ```bash
 node --version   # v20.x
@@ -79,7 +99,7 @@ Solo las variables con prefijo `VITE_` llegan al navegador. Consulte
 | `VITE_APP_VERSION` | `1.0.0` | Versión mostrada |
 | `VITE_WS_URL` | *(deducida)* | URL del WebSocket (`ws(s)://host/ws`) |
 | `VITE_ALLOWED_HOST` | — | Host adicional de la LAN que Vite debe aceptar (uso desde el móvil) |
-| `VITE_TUNNEL_ORIGIN` / `VITE_TUNNEL_API_BASE_URL` | — | Las escribe `scripts/tuneles.sh`; no se editan a mano |
+| `VITE_TUNNEL_ORIGIN` / `VITE_TUNNEL_API_BASE_URL` | — | Opcionales; solo para exponer el desarrollo por un túnel HTTPS (cámara del móvil) |
 
 > ⚠️ **Nunca** coloque secretos con prefijo `VITE_`: todo lo que empiece por
 > `VITE_` se incluye en el bundle y es público.
@@ -283,12 +303,11 @@ botones de exportación solo se muestran con acceso al módulo `reports`.
 3. Regístrela en `PROTECTED_ROUTES` (`src/routes/routes.config.jsx`).
 4. Añada el endpoint en `src/services/index.js`.
 5. Si es un módulo nuevo, declare su clave en `MODULE_PERMISSIONS`.
-6. Verifique el permiso en el backend (`HasRole`/RBAC) y en `docs/RBAC.md`.
+6. Verifique el permiso en el backend (`HasRole`/RBAC) y en `apps/usuarios/constants.py`.
 
 > Los módulos universitarios (estudiantil, académico, RRHH, mantenimiento,
 > investigación y analítica) **no tienen pantalla** en la SPA: su API existe
-> pero la interfaz está pendiente según el
-> [roadmap](../docs/ROADMAP_MODULOS.md). No hay todavía pantallas «en
+> pero la interfaz está pendiente. No hay todavía pantallas «en
 > preparación» registradas.
 
 ---
@@ -314,9 +333,9 @@ envía con `accessService.syncOffline(...)`; el backend descarta duplicados por
 `client_uuid`. Cubierto por 3 pruebas (`npm test`).
 
 **Cámara (RF-04.1):** `getUserMedia` solo existe en contextos seguros. En
-`localhost` funciona; desde el móvil hay que usar HTTPS (túnel
-`scripts/tuneles.sh`). Si no es seguro, la pantalla lo explica en lugar de
-fallar en silencio.
+`localhost` funciona; desde el móvil hay que servir la app por HTTPS (por
+ejemplo, un túnel como Cloudflare Tunnel o Ngrok). Si no es seguro, la
+pantalla lo explica en lugar de fallar en silencio.
 
 ---
 
@@ -399,10 +418,10 @@ todas como leídas (RF-10.2).
 | Lint | `npm run lint` | **0 errores**, 5 avisos `react-hooks/exhaustive-deps` en páginas de datos |
 | Compilación | `npm run build` | Correcta (genera PWA y `.gz`/`.br`) |
 
-Las buenas prácticas aplicadas están detalladas en
-[docs/BEST_PRACTICES.md](../docs/BEST_PRACTICES.md): estados obligatorios de
+Las buenas prácticas aplicadas (estados obligatorios de
 carga/vacío/error (`DataStates`), paginación del servidor, fechas en `es-CU`,
-sin `dangerouslySetInnerHTML` y sin duplicar la matriz de roles.
+sin `dangerouslySetInnerHTML` y sin duplicar la matriz de roles) están
+descritas a lo largo de este README.
 
 **Pendiente de pruebas:** no hay pruebas de componentes ni E2E; la verificación
 de la interfaz se hace hoy de forma manual con el backend en ejecución.
@@ -420,7 +439,7 @@ npm run build                       # compilación local de verificación
 docker build -t sigacu-frontend .   # imagen independiente
 ```
 
-En el *stack* completo se usa `../docker/docker-compose.yml` (puerto 8080).
+En el *stack* completo con Docker se sirve en el puerto 8080.
 
 ---
 
@@ -432,11 +451,10 @@ En el *stack* completo se usa `../docker/docker-compose.yml` (puerto 8080).
 | Pantalla en blanco al recargar en producción | El servidor no devuelve `index.html` | Revise el `try_files` de Nginx |
 | CORS bloqueado | `VITE_API_BASE_URL` apunta a otro origen | Use la ruta relativa `/api/v1` o añada el origen al backend |
 | WebSocket en `disconnected` | Backend sin ASGI/Redis o token vencido | Revise el proxy `/ws` y `USE_REDIS_CHANNEL_LAYER` |
-| La cámara no abre en el móvil | Contexto inseguro (HTTP por IP) | Use HTTPS con `scripts/tuneles.sh` |
+| La cámara no abre en el móvil | Contexto inseguro (HTTP por IP) | Sirva la app por HTTPS (localhost o un túnel) |
 | «Acceso restringido» en un módulo | El rol no incluye ese permiso | Habilítelo en el backend (`RoleDefinition`) |
 | Un PDF descargado dice «No fue posible» | Permiso o sesión del backend | El mensaje real se muestra en el toast (`saveDownload`) |
 
-Documentación general: [`../docs/`](../docs) —
-[arquitectura](../docs/ARCHITECTURE.md), [API](../docs/API.md),
-[RBAC](../docs/RBAC.md), [instalación](../docs/INSTALL_UBUNTU.md),
-[Docker](../docs/INSTALL_DOCKER.md), [roadmap](../docs/ROADMAP_MODULOS.md).
+Documentación del backend: [`uho-informatizacion-backend`](https://github.com/Eddy-David/uho-informatizacion-backend)
+— puesta en marcha de la API, credenciales, RBAC y catálogo de variables de
+entorno.
